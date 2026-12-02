@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, X } from 'lucide-react'
+import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, Fingerprint, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -18,6 +18,7 @@ import { openAutoLetter } from '../letters/autoApi'
 import { fmtMin, fmtTime, type MeData } from './api'
 import { QrScanner } from './QrScanner'
 import { distanceM, fmtDistance, qrSupported, useGeoWatch } from './useGeoWatch'
+import { useFingerprint, useFingerprintSupport } from './useFingerprint'
 import { usePunch } from './usePunch'
 
 const TZ = 'Asia/Tashkent'
@@ -51,6 +52,8 @@ export function MyAttendancePage() {
   const confirm = useConfirm()
   const me = useQuery({ queryKey: ['attendance', 'me'], queryFn: () => api<MeData>('/api/v1/attendance/me'), retry: false, refetchInterval: 60_000 })
   const punch = usePunch()
+  const fingerOk = useFingerprintSupport()
+  const finger = useFingerprint(!!me.data && fingerOk === true)
   const data = me.data
   const branch = data?.branch
   const hasGeo = !!(branch?.has_geo && branch.lat != null && branch.lng != null)
@@ -219,7 +222,7 @@ export function MyAttendancePage() {
       <section>
         <h2 className="text-sm font-semibold">{t('attendance.panel.methods')}</h2>
         <p className="text-xs text-muted">{t('attendance.panel.methodsHint')}</p>
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {can('face.enroll') && (
             <MethodCard icon={<ScanFace className="size-5" />} title="Face ID" sub={methodsLocked ? t('attendance.panel.locked') : t('attendance.panel.faceSub')} disabled={methodsLocked} onClick={() => navigate('/face/punch')} />
           )}
@@ -230,7 +233,49 @@ export function MyAttendancePage() {
             disabled={methodsLocked || !qrSupported()}
             onClick={() => setScan(true)}
           />
+          <MethodCard
+            icon={<Fingerprint className={cn('size-5', finger.punch.isPending && 'animate-pulse')} />}
+            title={t('attendance.finger.title')}
+            sub={
+              fingerOk === false
+                ? t('attendance.finger.unsupported')
+                : methodsLocked
+                  ? t('attendance.panel.locked')
+                  : finger.punch.isPending
+                    ? t('attendance.finger.waiting')
+                    : finger.registered
+                      ? t('attendance.finger.sub')
+                      : t('attendance.finger.setup')
+            }
+            disabled={methodsLocked || fingerOk !== true || finger.loading || finger.punch.isPending}
+            onClick={() => finger.punch.mutate()}
+          />
         </div>
+        {finger.registered && (
+          <p className="mt-2 text-[11px] text-muted">
+            {t('attendance.finger.linked')} ·{' '}
+            <button
+              type="button"
+              className="font-medium text-primary hover:underline disabled:opacity-60"
+              disabled={finger.remove.isPending}
+              onClick={async () => {
+                if (await confirm({ title: t('attendance.finger.removeTitle'), body: t('attendance.finger.removeBody'), confirmLabel: t('attendance.finger.remove'), danger: true })) finger.remove.mutate()
+              }}
+            >
+              {t('attendance.finger.remove')}
+            </button>
+          </p>
+        )}
+        {finger.message && (
+          <p role="alert" className="mt-2 text-center text-sm text-danger">
+            {finger.message}
+          </p>
+        )}
+        {finger.punch.data && !finger.punch.isPending && (
+          <p role="status" className="mt-2 text-center text-sm font-medium text-success">
+            {finger.punch.data.action === 'check_in' ? t('attendance.my.doneIn', { time: fmtTime(finger.punch.data.record.check_in_at) }) : t('attendance.my.doneOut', { time: fmtTime(finger.punch.data.record.check_out_at) })}
+          </p>
+        )}
       </section>
 
       {scan && (

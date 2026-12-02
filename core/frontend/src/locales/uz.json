@@ -627,7 +627,14 @@
     "plan_not_approved": "Reja hali tasdiqlanmagan",
     "change_pending": "Bu maqsad bo'yicha so'rov allaqachon ko'rib chiqilmoqda",
     "goal_missing": "Maqsad topilmadi",
-    "owner_not_found": "Mas'ul xodim topilmadi"
+    "owner_not_found": "Mas'ul xodim topilmadi",
+    "fingerprint_origin": "Barmoq izi faqat platformaning asosiy manzilida ishlaydi",
+    "fingerprint_expired": "Vaqt tugadi, qaytadan urinib ko'ring",
+    "fingerprint_limit": "Ko'pi bilan {{max}} ta qurilma ulash mumkin",
+    "fingerprint_invalid": "Barmoq izi tasdig'i yaroqsiz",
+    "fingerprint_exists": "Bu qurilma allaqachon ulangan",
+    "fingerprint_not_registered": "Avval barmoq izini qurilmaga ulang",
+    "fingerprint_unknown": "Bu qurilma sizning profilingizga ulanmagan"
   },
   "auth": {
     "heroTitle": "Kadrlar va filiallar — bitta tizimda",
@@ -1546,7 +1553,8 @@
       "gps": "GPS",
       "manual": "Qo'lda",
       "face": "Face ID",
-      "mobile": "Ko'chma"
+      "mobile": "Ko'chma",
+      "finger": "Barmoq izi"
     },
     "geo": {
       "denied": "Joylashuvga ruxsat berilmagan: brauzer sozlamalaridan ruxsat bering",
@@ -1774,7 +1782,7 @@
       "radius": "Radius {{m}} m",
       "recenter": "Xaritani moslash",
       "methods": "Davomat usulini tanlang",
-      "methodsHint": "Istaganingizni tanlang: GPS (pastdagi tugma), Face ID yoki QR",
+      "methodsHint": "Istaganingizni tanlang: GPS (pastdagi tugma), Face ID, QR yoki barmoq izi",
       "faceSub": "Yuz orqali belgilash",
       "qrTitle": "QR skaner",
       "qrSub": "Filial QR kodini skanerlang",
@@ -1812,6 +1820,19 @@
       "earlyOut": "Erta ketdi",
       "lateOut": "Kech ketdi",
       "number": "Raqam"
+    },
+    "finger": {
+      "title": "Barmoq izi",
+      "sub": "Barmoq izini tekkizing",
+      "setup": "Birinchi marta: qurilmaga ulash",
+      "waiting": "Skanerga barmoq qo'ying…",
+      "unsupported": "Bu qurilmada skaner yo'q",
+      "linked": "Barmoq izi shu qurilmaga ulangan",
+      "remove": "Uzish",
+      "removeTitle": "Barmoq izini uzish",
+      "removeBody": "Keyingi safar barmoq izi bilan belgilash uchun qurilmani qayta ulash kerak bo'ladi.",
+      "cancelled": "Barmoq izi tasdiqlanmadi. Qaytadan urinib ko'ring.",
+      "alreadyLinked": "Bu qurilma allaqachon ulangan"
     }
   },
   "face": {

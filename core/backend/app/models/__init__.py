@@ -15,6 +15,7 @@ from app.models.devices import DeviceSettings, UserDevice
 from app.models.duty import DutyChecklist, DutyRun
 from app.models.employees import Employee, EmployeeDocument, EmployeeEvent
 from app.models.face import FaceAttempt, FaceConsent, FaceTemplate
+from app.models.webauthn import WebAuthnCredential
 from app.models.goals import CompanyStrategy, Goal, GoalChange, GoalPlan, GoalTask
 from app.models.growth import Attestation, CareerLevel, HrSetting, Promotion
 from app.models.helpdesk import Ticket, TicketCategory, TicketEvent, TicketFile
@@ -163,6 +164,7 @@ __all__ = [
     "InternshipStep",
     "FaceConsent",
     "FaceTemplate",
+    "WebAuthnCredential",
     "ExplanationLetter",
     "Holiday",
     "LetterEvent",
