@@ -60,6 +60,29 @@ class AttendanceRecord(Base, TimestampMixin):
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     import_batch_id: Mapped[int | None] = mapped_column(ForeignKey("migration_batches.id", ondelete="SET NULL"), index=True)
 
+    # Hudud nazorati (smena davomida ilova ochiq bo'lsa joylashuv vaqti-vaqti bilan keladi)
+    zone_inside: Mapped[bool | None] = mapped_column(Boolean)  # oxirgi ma'lum holat; None = hali ma'lumot yo'q
+    zone_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    zone_distance_m: Mapped[int | None] = mapped_column(Integer)
+    zone_exit_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # hozirgi chiqish boshlangan payt
+    zone_out_minutes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # yopilgan chiqishlar jami
+    zone_alerted: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
+class AttendanceZoneEvent(Base):
+    """Smena davomida hududdan chiqish / qaytish hodisalari."""
+
+    __tablename__ = "attendance_zone_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    record_id: Mapped[int] = mapped_column(ForeignKey("attendance_records.id", ondelete="CASCADE"), index=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # exit | enter
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    distance_m: Mapped[int | None] = mapped_column(Integer)
+    lat: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    lng: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+
 
 class AttendanceCorrection(Base):
     """Qo'lda tuzatishlar tarixi: kim, nima uchun, oldin/keyin qanday edi."""

@@ -1837,6 +1837,41 @@
       "alreadyLinked": "Bu qurilma allaqachon ulangan",
       "punchIn": "Barmoq izi bilan «Keldim»",
       "punchOut": "Barmoq izi bilan «Ketdim»"
+    },
+    "zone": {
+      "title": "Ish joyi hududi",
+      "inside": "Ruxsat etilgan hudud",
+      "outside": "Hududdan tashqarida · {{d}}",
+      "locating": "Aniqlanmoqda…",
+      "unknown": "Noma'lum",
+      "tracking": "Hudud nazorati yoqilgan · oxirgi tekshiruv {{time}}",
+      "trackingSoon": "Hudud nazorati: joylashuv aniqlangach tekshiriladi",
+      "outToday": "bugun tashqarida {{m}} daq",
+      "pageTitle": "Hudud nazorati",
+      "pageSubtitle": "Smenadagi xodimlar ish joyi hududida ekani. {{stale}} daqiqadan ortiq ma'lumot kelmasa holat «noma'lum», {{alert}} daqiqadan ortiq tashqarida bo'lsa rahbarga xabar boradi.",
+      "state": {
+        "inside": "Hududda",
+        "outside": "Hududdan tashqarida",
+        "unknown": "Ma'lumot yo'q",
+        "left": "Ketgan"
+      },
+      "col": {
+        "employee": "Xodim",
+        "state": "Holat",
+        "lastSeen": "Oxirgi tekshiruv",
+        "distance": "Masofa",
+        "exits": "Chiqishlar",
+        "outTime": "Tashqarida"
+      },
+      "since": "{{time}} dan beri",
+      "noGeo": "Filial joylashuvi yo'q",
+      "empty": "Bu kunda smenaga kelganlar yo'q",
+      "eventsTitle": "Hodisalar",
+      "noEvents": "Hududdan chiqish qayd etilmagan",
+      "event": {
+        "exit": "Chiqdi",
+        "enter": "Qaytdi"
+      }
     }
   },
   "face": {

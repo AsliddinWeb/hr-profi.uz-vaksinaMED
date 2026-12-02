@@ -1,19 +1,35 @@
-import { AnnouncementDetailPage, AnnouncementsPage } from "./features/recruit/AnnouncementPages";
+import {
+  AnnouncementDetailPage,
+  AnnouncementsPage,
+} from "./features/recruit/AnnouncementPages";
 import { MyDocumentsPage } from "./features/org/PositionDocs";
-import { DepartmentGoalsPage, GoalFormPage, GoalsOverview } from "./features/goals/GoalsPages";
+import {
+  DepartmentGoalsPage,
+  GoalFormPage,
+  GoalsOverview,
+} from "./features/goals/GoalsPages";
 import { CrmActivitiesPage } from "./features/crm/ActivitiesPage";
 import { CrmBoardPage } from "./features/crm/BoardPage";
 import { CrmDealPage, CrmNewDealPage } from "./features/crm/DealPage";
 import { CrmReportPage } from "./features/crm/ReportPage";
 import { CrmStagesPage } from "./features/crm/StagesPage";
 import { RecruitAnalyticsPage } from "./features/recruit/AnalyticsPage";
-import { ApprovalsPage as RecruitApprovalsPage, CompetenciesPage, PositionCompetenciesPage, FunnelReportPage, RecruitDashboardPage, ProfilesPage as PositionProfilesPage, ProfileWizardPage } from "./features/recruit/CompetencyPages";
+import {
+  ApprovalsPage as RecruitApprovalsPage,
+  CompetenciesPage,
+  PositionCompetenciesPage,
+  FunnelReportPage,
+  RecruitDashboardPage,
+  ProfilesPage as PositionProfilesPage,
+  ProfileWizardPage,
+} from "./features/recruit/CompetencyPages";
 import { createBrowserRouter } from "react-router-dom";
 
 import { AppShell } from "./components/layout/AppShell";
 import { getExtensionRoutes } from "./extensions/registry";
 import { DashboardPage } from "./features/attendance/DashboardPage";
 import { DailyPage } from "./features/attendance/DailyPage";
+import { ZonePage } from "./features/attendance/ZonePage";
 import { EmployeeAttendancePage } from "./features/attendance/EmployeeAttendancePage";
 import { MyAttendancePage } from "./features/attendance/MyAttendancePage";
 import { QrDisplayPage } from "./features/attendance/QrDisplayPage";
@@ -269,7 +285,11 @@ import {
 import { StaffVerifyPage } from "./features/hrdocs/StaffVerifyPage";
 import { ReferencesPage } from "./features/hrdocs/ReferencesPage";
 import { ReferenceVerifyPage } from "./features/hrdocs/ReferenceVerifyPage";
-import { CompanyDutiesPage, CompanyRulesPage, StrategyPage } from "./features/company/CompanyPages";
+import {
+  CompanyDutiesPage,
+  CompanyRulesPage,
+  StrategyPage,
+} from "./features/company/CompanyPages";
 import {
   DutyControlPage,
   DutyFormPage,
@@ -757,6 +777,14 @@ export function createRouter() {
                   element: (
                     <RequirePerm perm="attendance.read">
                       <DailyPage />
+                    </RequirePerm>
+                  ),
+                },
+                {
+                  path: "attendance/zone",
+                  element: (
+                    <RequirePerm perm="attendance.read">
+                      <ZonePage />
                     </RequirePerm>
                   ),
                 },
@@ -2182,15 +2210,33 @@ export function createRouter() {
                     </RequirePerm>
                   ),
                 },
-                { path: "recruit/dashboard", element: <RecruitDashboardPage /> },
+                {
+                  path: "recruit/dashboard",
+                  element: <RecruitDashboardPage />,
+                },
                 { path: "recruit/competencies", element: <CompetenciesPage /> },
-                { path: "recruit/competencies/position/:id", element: <PositionCompetenciesPage /> },
+                {
+                  path: "recruit/competencies/position/:id",
+                  element: <PositionCompetenciesPage />,
+                },
                 { path: "recruit/profiles", element: <PositionProfilesPage /> },
-                { path: "recruit/profiles/:id", element: <ProfileWizardPage /> },
-                { path: "recruit/approvals", element: <RecruitApprovalsPage /> },
+                {
+                  path: "recruit/profiles/:id",
+                  element: <ProfileWizardPage />,
+                },
+                {
+                  path: "recruit/approvals",
+                  element: <RecruitApprovalsPage />,
+                },
                 { path: "recruit/requests", element: <HireRequestsPage /> },
-                { path: "recruit/announcements", element: <AnnouncementsPage /> },
-                { path: "recruit/announcements/:id", element: <AnnouncementDetailPage /> },
+                {
+                  path: "recruit/announcements",
+                  element: <AnnouncementsPage />,
+                },
+                {
+                  path: "recruit/announcements/:id",
+                  element: <AnnouncementDetailPage />,
+                },
                 {
                   path: "recruit/requests/new",
                   element: <HireRequestFormPage />,
@@ -2219,7 +2265,13 @@ export function createRouter() {
                 {
                   path: "recruit/analytics",
                   element: (
-                    <RequirePerm any={["recruit.read", "recruit.manage", "recruit.approve"]}>
+                    <RequirePerm
+                      any={[
+                        "recruit.read",
+                        "recruit.manage",
+                        "recruit.approve",
+                      ]}
+                    >
                       <RecruitAnalyticsPage />
                     </RequirePerm>
                   ),
@@ -3092,7 +3144,10 @@ export function createRouter() {
                 },
                 { path: "org/goals/:deptId", element: <DepartmentGoalsPage /> },
                 { path: "org/goals/:deptId/new", element: <GoalFormPage /> },
-                { path: "org/goals/:deptId/items/:goalId/edit", element: <GoalFormPage /> },
+                {
+                  path: "org/goals/:deptId/items/:goalId/edit",
+                  element: <GoalFormPage />,
+                },
                 {
                   path: "org/duties",
                   element: (

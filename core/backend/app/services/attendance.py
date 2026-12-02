@@ -214,6 +214,17 @@ async def _context(db: AsyncSession, emp: Employee, moment: datetime):
     return (best[1], best[2]) if best else (today, None)
 
 
+def close_zone_exit(rec: AttendanceRecord, moment: datetime) -> None:
+    """Ochiq «hududdan tashqarida» oralig'ini yopadi (qaytganda yoki ketishda): daqiqalar jamiga qo'shiladi.
+    Chiqish oxirgi ko'rilgan paytdan keyin hisoblanmaydi: ilova yopiq bo'lsa vaqt «noma'lum», tashqarida emas."""
+    if rec.zone_exit_at is None:
+        return
+    end = min(moment, max(rec.zone_seen_at or moment, rec.zone_exit_at))
+    rec.zone_out_minutes = (rec.zone_out_minutes or 0) + max(0, int((end - rec.zone_exit_at).total_seconds() // 60))
+    rec.zone_exit_at = None
+    rec.zone_alerted = False
+
+
 async def punch(
     db: AsyncSession,
     emp: Employee,
@@ -255,6 +266,7 @@ async def punch(
         open_rec.check_out_at = moment
         open_rec.out_method = method
         open_rec.out_lat, open_rec.out_lng, open_rec.out_distance_m = loc["lat"], loc["lng"], dist
+        close_zone_exit(open_rec, moment)
         shift = await db.get(ShiftTemplate, open_rec.shift_id) if open_rec.shift_id else None
         apply_metrics(open_rec, shift)
         await db.flush()

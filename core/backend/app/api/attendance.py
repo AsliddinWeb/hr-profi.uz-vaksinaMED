@@ -65,6 +65,7 @@ def record_out(r: AttendanceRecord, shift: ShiftTemplate | None = None) -> dict[
         "worked_minutes": r.worked_minutes,
         "is_manual": r.is_manual,
         "note": r.note,
+        "zone_out_minutes": r.zone_out_minutes or 0,
     }
 
 

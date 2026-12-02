@@ -1,6 +1,6 @@
 from app.models.ai import AiRequest, AiSettings, AiSummary
 from app.models.answers import LeaveEvent, LeaveRequest
-from app.models.attendance import AttendanceCorrection, AttendanceRecord
+from app.models.attendance import AttendanceCorrection, AttendanceRecord, AttendanceZoneEvent
 from app.models.attendance_issues import AttendanceExplanation, AttendanceIssue
 from app.models.auth import AuditLog, Role, RolePermission, User, UserSession
 from app.models.branch_ops import BranchRatingQr, CustomerRating, RevisionTask
@@ -137,6 +137,7 @@ __all__ = [
     "AttendanceExplanation",
     "AttendanceIssue",
     "AttendanceRecord",
+    "AttendanceZoneEvent",
     "AuditLog",
     "Call",
     "CallParticipant",

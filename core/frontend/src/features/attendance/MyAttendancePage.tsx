@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, Fingerprint, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, X } from 'lucide-react'
+import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, Fingerprint, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -20,6 +20,7 @@ import { QrScanner } from './QrScanner'
 import { distanceM, fmtDistance, qrSupported, useGeoWatch } from './useGeoWatch'
 import { useFingerprint, useFingerprintSupport } from './useFingerprint'
 import { usePunch } from './usePunch'
+import { useZonePing } from './useZonePing'
 
 const TZ = 'Asia/Tashkent'
 const WEEKDAYS = { uz: ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'], ru: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'] }
@@ -37,6 +38,8 @@ function tashkent(ms: number) {
   )
   return p as Record<string, string>
 }
+
+const lowAccuracyOf = (accuracy: number, max: number | undefined) => accuracy > (max ?? 150)
 
 const hms = (sec: number) => {
   const s = Math.max(0, Math.floor(sec))
@@ -79,6 +82,8 @@ export function MyAttendancePage() {
   const inside = distance != null ? distance <= branch!.radius : undefined
   const lowAccuracy = geo.status === 'ok' && geo.pos.accuracy > (branch?.max_accuracy ?? 150)
   const away = distance != null && inside === false ? distance - branch!.radius : 0
+  // Hudud nazorati: smena ochiq bo'lsa joylashuv serverga yuboriladi (chiqish/qaytish yoziladi)
+  const zone = useZonePing(geo.status === 'ok' && !lowAccuracyOf(geo.pos.accuracy, branch?.max_accuracy) ? geo.pos : null, inside, !!open && hasGeo)
 
   const clock = tashkent(nowMs)
   const dateLine = useMemo(() => {
@@ -210,6 +215,27 @@ export function MyAttendancePage() {
         <TimeCard tone="in" icon={<LogIn className="size-4" />} label={t('attendance.panel.came')} time={rec ? fmtTime(rec.check_in_at) : null} plan={plannedStart} note={rec && rec.late_minutes > 0 ? t('attendance.my.late', { m: rec.late_minutes }) : null} planLabel={t('attendance.panel.plan')} />
         <TimeCard tone="out" icon={<LogOut className="size-4" />} label={t('attendance.panel.left')} time={rec?.check_out_at ? fmtTime(rec.check_out_at) : null} plan={plannedEnd} note={rec && rec.early_leave_minutes > 0 ? t('attendance.my.early', { m: rec.early_leave_minutes }) : null} planLabel={t('attendance.panel.plan')} />
       </div>
+
+      {/* Ish joyi hududi: holat sarlavhasi */}
+      {hasGeo && (
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-3 shadow-card">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <MapPin className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{t('attendance.zone.title')}</span>
+            <span className="block truncate text-xs uppercase text-muted">{branch!.name}</span>
+          </span>
+          <ZoneBadge inside={inside} locating={geo.status !== 'ok' && geo.status !== 'denied'} away={away} />
+          {open && (
+            <span className="w-full text-[11px] text-muted">
+              {zone?.data.tracking
+                ? t('attendance.zone.tracking', { time: new Date(zone.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) + (zone.data.out_minutes ? ` · ${t('attendance.zone.outToday', { m: zone.data.out_minutes })}` : '')
+                : t('attendance.zone.trackingSoon')}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Xarita va masofa */}
       {hasGeo && (
@@ -402,6 +428,27 @@ function TimeCard({ tone, icon, label, time, plan, note, planLabel }: { tone: 'i
       </div>
       {note && <div className="mt-1 inline-block rounded bg-black/20 px-1.5 py-0.5 text-[11px] font-medium">{note}</div>}
     </div>
+  )
+}
+
+function ZoneBadge({ inside, locating, away }: { inside: boolean | undefined; locating: boolean; away: number }) {
+  const { t } = useTranslation()
+  if (inside === true)
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+        <ShieldCheck className="size-3.5" /> {t('attendance.zone.inside')}
+      </span>
+    )
+  if (inside === false)
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/40 bg-danger/10 px-3 py-1 text-xs font-semibold text-danger">
+        <ShieldAlert className="size-3.5" /> {t('attendance.zone.outside', { d: fmtDistance(away) })}
+      </span>
+    )
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs font-medium text-muted">
+      <LocateFixed className={cn('size-3.5', locating && 'animate-pulse')} /> {t(locating ? 'attendance.zone.locating' : 'attendance.zone.unknown')}
+    </span>
   )
 }
 
