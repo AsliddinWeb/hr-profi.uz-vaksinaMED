@@ -117,7 +117,8 @@
       "recruit": "Rekruting",
       "structure": "Tuzilma",
       "kadrdocs": "Kadr hujjatlari",
-      "growth": "Rivojlanish"
+      "growth": "Rivojlanish",
+      "attmanage": "Davomat boshqaruvi"
     }
   },
   "theme": {
@@ -2035,6 +2036,16 @@
       "recommendedBadge": "Tavsiya",
       "how": "FAR: begona yuz xato qabul qilinish ulushi (har xodim shabloni boshqalar bilan solishtiriladi). FRR: xodimning o'z urinishi xato rad etilish ulushi (liveness'dan o'tgan urinishlar ballari). Chegara oshsa FAR kamayadi, FRR oshadi.",
       "change": "Chegara serverda FACE_MATCH_THRESHOLD (ro'yxatdan o'tishda dublikat chegarasi: {{duplicate}}) orqali o'zgartiriladi."
+    },
+    "setup": {
+      "title": "Face ID hali sozlanmagan",
+      "hint": "Yuz orqali belgilashdan oldin ikki qadamni bir marta bajaring.",
+      "consent": "Biometrik ma'lumotga rozilik berish",
+      "consentOutdated": "Rozilik matni yangilangan: qayta rozilik bering",
+      "enroll": "Yuzni ro'yxatdan o'tkazish (kamera orqali)",
+      "punch": "Face ID bilan keldi/ketdi belgilash",
+      "goConsent": "Rozilik berish",
+      "goEnroll": "Yuzni ro'yxatdan o'tkazish"
     }
   },
   "answers": {
@@ -6471,7 +6482,8 @@
     "subHint": {
       "structure": "Kompaniya tuzilmasi: bo'limlar, lavozimlar, filiallar va o'tkazishlar",
       "kadrdocs": "Kadrlar hujjatlari: kutubxona, ariza va buyruqlar, kadrovik ishi",
-      "growth": "Xodimni rivojlantirish, baholash, ushlab qolish va ishdan ketish"
+      "growth": "Xodimni rivojlantirish, baholash, ushlab qolish va ishdan ketish",
+      "attmanage": "Davomat tahlili, kunlik davomat, hudud nazorati, muammolar, QR va Face ID boshqaruvi"
     }
   },
   "orgx": {
