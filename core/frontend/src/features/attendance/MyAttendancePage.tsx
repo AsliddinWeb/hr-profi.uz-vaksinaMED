@@ -109,6 +109,18 @@ export function MyAttendancePage() {
     main = { label: t('attendance.panel.signLetter'), sub: data.letter_pending!.number, tone: 'stop', disabled: false, icon: <FileSignature className="size-5" />, onClick: openAutoLetter }
   } else if (doneToday) {
     main = { label: t('attendance.panel.dayDone'), sub: t('attendance.panel.workedTotal', { time: fmtMin(rec!.worked_minutes) }), tone: 'stop', disabled: true, icon: <Clock className="size-5" /> }
+  } else if (branch && !hasGeo && fingerOk === true) {
+    // Filialda joylashuv yo'q: GPS ishlamaydi, lekin barmoq izi geozonasiz ham qabul qilinadi
+    main = {
+      label: finger.punch.isPending ? t('attendance.finger.waiting') : open ? t('attendance.finger.punchOut') : t('attendance.finger.punchIn'),
+      sub: t('attendance.panel.branchNoGeo'),
+      tone: open ? 'out' : 'go',
+      disabled: finger.punch.isPending || finger.loading,
+      icon: <Fingerprint className="size-5" />,
+      onClick: () => finger.punch.mutate(),
+    }
+  } else if (branch && !hasGeo && can('face.enroll') && !qrSupported()) {
+    main = { label: t('attendance.panel.useFace'), sub: t('attendance.panel.branchNoGeo'), tone: open ? 'out' : 'go', disabled: false, icon: <ScanFace className="size-5" />, onClick: () => navigate('/face/punch') }
   } else if (!branch || !hasGeo) {
     main = { label: t('attendance.panel.useQr'), sub: t(branch ? 'attendance.panel.branchNoGeo' : 'attendance.panel.noBranch'), tone: 'stop', disabled: !qrSupported(), icon: <QrCode className="size-5" />, onClick: () => setScan(true) }
   } else if (geo.status === 'denied') {
@@ -308,6 +320,12 @@ export function MyAttendancePage() {
         </span>
         {main.sub && <span className="text-xs text-white/80">{main.sub}</span>}
       </button>
+      {branch && !hasGeo && can('branches.manage') && (
+        <Link to={`/branches/${branch.id}/edit`} className="flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline">
+          <MapPin className="size-4" />
+          {t('attendance.panel.setBranchGeo', { name: branch.name })}
+        </Link>
+      )}
       {punch.message && (
         <p role="alert" className="text-center text-sm text-danger">
           {punch.message}

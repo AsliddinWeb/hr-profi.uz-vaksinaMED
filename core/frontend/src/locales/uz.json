@@ -1811,7 +1811,9 @@
       "dayOffHint": "Kelmasangiz jarima yozilmaydi. Ishga chiqsangiz, qo'shimcha ish sifatida belgilanadi, kechikish jarimasi yo'q.",
       "noScheduleHint": "Kelsangiz «grafiksiz» deb belgilanadi. Grafik bo'yicha savol bo'lsa HR ga murojaat qiling.",
       "letterTitle": "Tushuntirish xati imzolanmagan ({{number}})",
-      "letterHint": "Imzolanmaguncha «Keldim» belgilanmaydi. Ochish uchun bosing."
+      "letterHint": "Imzolanmaguncha «Keldim» belgilanmaydi. Ochish uchun bosing.",
+      "useFace": "Face ID orqali belgilang",
+      "setBranchGeo": "«{{name}}» filiali joylashuvini kiriting"
     },
     "cols": {
       "no": "№",
@@ -1832,7 +1834,9 @@
       "removeTitle": "Barmoq izini uzish",
       "removeBody": "Keyingi safar barmoq izi bilan belgilash uchun qurilmani qayta ulash kerak bo'ladi.",
       "cancelled": "Barmoq izi tasdiqlanmadi. Qaytadan urinib ko'ring.",
-      "alreadyLinked": "Bu qurilma allaqachon ulangan"
+      "alreadyLinked": "Bu qurilma allaqachon ulangan",
+      "punchIn": "Barmoq izi bilan «Keldim»",
+      "punchOut": "Barmoq izi bilan «Ketdim»"
     }
   },
   "face": {
