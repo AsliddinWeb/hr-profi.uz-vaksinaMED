@@ -11,7 +11,7 @@ import numpy as np
 from app.face.engine import FrameResult
 
 CENTER_MAX = 0.15  # |yaw| shundan kichik: yuz to'g'ri qaragan
-TURN_MIN = 0.30  # shundan katta: burilgan
+TURN_MIN = 0.22  # shundan katta: burilgan (~20-25°; 0.30 da sekin burilgan odam ko'p yiqilardi)
 SAME_PERSON_MIN = 0.30  # kadrlar orasidagi minimal kosinus (burilgan yuzda pasayadi)
 MIN_VALID_FRAMES = 5
 MAX_FRAMES = 12
@@ -56,3 +56,19 @@ def verify_liveness(steps: list[str], frames: list[FrameResult]) -> tuple[bool, 
         except ValueError:
             return False, "challenge_failed"
     return True, None
+
+
+def missing_step(steps: list[str], frames: list[FrameResult]) -> str | None:
+    """Ketma-ketlikda birinchi bajarilmagan qadam (xodimga aniq ko'rsatma berish uchun)."""
+    labels = [
+        classify(f.yaw or 0)
+        for f in frames
+        if f.ok and f.embedding is not None and f.yaw is not None
+    ]
+    pos = 0
+    for step in steps:
+        try:
+            pos = labels.index(step, pos) + 1
+        except ValueError:
+            return step
+    return None

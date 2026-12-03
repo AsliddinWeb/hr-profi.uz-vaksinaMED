@@ -6,9 +6,9 @@ import { errorText } from '../auth/errorText'
 import type { CameraHandle } from './Camera'
 import type { Challenge } from './api'
 
-const FRAMES_PER_STEP = 3
-const FRAME_GAP_MS = 450
-const STEP_PREPARE_MS = 1400
+const FRAMES_PER_STEP = 4 // 3 qadam × 4 = 12 (server chegarasi MAX_FRAMES)
+const FRAME_GAP_MS = 380
+const STEP_PREPARE_MS = 1200
 
 type Phase = 'idle' | 'preparing' | 'capturing' | 'uploading' | 'done'
 
@@ -61,7 +61,9 @@ export function useFaceSession<T>(camera: React.RefObject<CameraHandle | null>, 
       } catch (e) {
         setPhase('idle')
         if (e instanceof ApiError && e.code === 'liveness_failed') {
-          const why = t(`face.liveness.${String(e.extra.reason)}`, { defaultValue: t('face.liveness.challenge_failed') })
+          // Qaysi qadam ko'rilmagani ma'lum bo'lsa — aniq ko'rsatma (masalan «Chapga burilish sezilmadi»)
+          const step = e.extra.step ? String(e.extra.step) : null
+          const why = step ? t(`face.liveness.missed.${step}`, { defaultValue: t('face.liveness.challenge_failed') }) : t(`face.liveness.${String(e.extra.reason)}`, { defaultValue: t('face.liveness.challenge_failed') })
           const hint = e.extra.hint ? ` ${t(`face.hint.${String(e.extra.hint)}`, { defaultValue: '' })}` : ''
           setError(why + hint)
         } else if (e instanceof ApiError && e.code === 'face_locked') {

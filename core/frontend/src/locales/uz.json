@@ -1896,7 +1896,12 @@
       "not_enough_frames": "Yuz yetarli kadrda aniq ko'rinmadi.",
       "no_center": "Kameraga to'g'ri qaragan kadr topilmadi.",
       "different_person": "Tekshiruv paytida boshqa yuz aniqlandi.",
-      "challenge_failed": "Ko'rsatilgan harakat bajarilmadi: boshingizni sekin va aniq buring."
+      "challenge_failed": "Ko'rsatilgan harakat bajarilmadi: boshingizni sekin va aniq buring.",
+      "missed": {
+        "center": "Kameraga to'g'ri qaragan holat ko'rilmadi: avval to'g'ri qarab turing.",
+        "left": "Chapga burilish sezilmadi: boshingizni o'z chap tomoningizga ko'proq buring va 1 soniya ushlab turing.",
+        "right": "O'ngga burilish sezilmadi: boshingizni o'z o'ng tomoningizga ko'proq buring va 1 soniya ushlab turing."
+      }
     },
     "hint": {
       "no_face": "Yuz topilmadi.",
