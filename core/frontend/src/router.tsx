@@ -249,6 +249,7 @@ import { RequirePerm } from "./features/auth/RequirePerm";
 import { BranchesPage } from "./features/branches/BranchesPage";
 import { BranchFormPage } from "./features/branches/BranchFormPage";
 import { BranchImportPage } from "./features/branches/BranchImportPage";
+import { BranchLocationsPage } from "./features/branches/BranchLocationsPage";
 import { AccountPage } from "./features/employees/AccountPage";
 import { BulkPage } from "./features/employees/BulkPage";
 import { BulkResultPage } from "./features/employees/BulkResultPage";
@@ -3363,6 +3364,14 @@ export function createRouter() {
                   element: (
                     <RequirePerm perm="branches.manage">
                       <BranchImportPage />
+                    </RequirePerm>
+                  ),
+                },
+                {
+                  path: "branches/locations",
+                  element: (
+                    <RequirePerm perm="branches.manage">
+                      <BranchLocationsPage />
                     </RequirePerm>
                   ),
                 },

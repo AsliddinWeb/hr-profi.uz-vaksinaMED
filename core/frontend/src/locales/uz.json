@@ -635,7 +635,9 @@
     "fingerprint_invalid": "Barmoq izi tasdig'i yaroqsiz",
     "fingerprint_exists": "Bu qurilma allaqachon ulangan",
     "fingerprint_not_registered": "Avval barmoq izini qurilmaga ulang",
-    "fingerprint_unknown": "Bu qurilma sizning profilingizga ulanmagan"
+    "fingerprint_unknown": "Bu qurilma sizning profilingizga ulanmagan",
+    "geocode_running": "Avtomatik topish allaqachon ishlayapti",
+    "branch_geo_confirmed": "Bu filial joylashuvi allaqachon tasdiqlangan"
   },
   "auth": {
     "heroTitle": "Kadrlar va filiallar — bitta tizimda",
@@ -1027,7 +1029,35 @@
     "accuracyGood": "Aniqlik: ±{{m}} m",
     "accuracyLow": "Aniqlik past: ±{{m}} m. Ochiq joyga chiqing yoki xaritada nuqtani surib aniqlang",
     "searchPlaceholder": "Manzil bo'yicha qidirish, masalan: Toshkent, Qumariq ko'chasi 5",
-    "searchEmpty": "Hech narsa topilmadi"
+    "searchEmpty": "Hech narsa topilmadi",
+    "locationsTitle": "Filiallar joylashuvi",
+    "geo": {
+      "subtitle": "Manzil bo'yicha avtomatik topish va har bir filial nuqtasini sputnikda tez tekshirish",
+      "status": {
+        "approx": "Taxminiy (tekshirish kerak)",
+        "notfound": "Manzil topilmadi",
+        "missing": "Joylashuvsiz",
+        "confirmed": "Tasdiqlangan"
+      },
+      "auto": "Manzil bo'yicha avtomatik topish ({{n}} ta)",
+      "autoHint": "Manzillar xaritadan sekundiga 1 tadan izlanadi (1000 ta ≈ 17 daqiqa). Topilganlar «Taxminiy» bo'ladi: sputnikda tekshirib tasdiqlang. Eng aniq usul — filial rahbari yoki koordinatori filialda turib «Mening davomatim» sahifasidagi «Joylashuv shu yerda» tugmasini bosadi.",
+      "started": "{{n}} ta manzil navbatga qo'yildi (~{{min}} daqiqa)",
+      "nothing": "Avtomatik topiladigan filial qolmadi",
+      "progress": "{{done}} / {{total}}",
+      "finished": "Tugadi",
+      "found": "topildi: {{n}}",
+      "notfoundN": "topilmadi: {{n}}",
+      "noAddress": "Manzil kiritilmagan",
+      "emptyTab": "Bu bo'limda filial yo'q",
+      "more": "Yana {{n}} ta: qidiruvdan foydalaning",
+      "pick": "Chapdan filialni tanlang",
+      "approxHint": "Bu nuqta manzildan avtomatik topilgan va ko'pincha faqat ko'chagacha aniq. Sputnikda filial binosini topib, belgini uning ustiga suring.",
+      "openForm": "Filial kartasi",
+      "clickMap": "Xaritada filial joyini bosing",
+      "skip": "O'tkazib yuborish",
+      "confirmNext": "Tasdiqlash va keyingisi",
+      "confirmed": "«{{name}}» joylashuvi tasdiqlandi"
+    }
   },
   "employees": {
     "title": "Xodimlar",
@@ -1878,6 +1908,13 @@
         "exit": "Chiqdi",
         "enter": "Qaytdi"
       }
+    },
+    "here": {
+      "title": "«{{name}}» filiali joylashuvi kiritilmagan",
+      "titleApprox": "«{{name}}» filiali joylashuvi taxminiy",
+      "hint": "Hozir filialda bo'lsangiz, tugmani bosing: joylashuv shu yerdan aniq belgilanadi va davomat hududi to'g'ri ishlaydi.",
+      "button": "Filial joylashuvi shu yerda",
+      "lowAccuracy": "GPS aniqligi past (±{{accuracy}} m, kerak ≤ {{max}} m). Derazaga yaqinroq yoki tashqariga chiqib qayta urinib ko'ring."
     }
   },
   "face": {

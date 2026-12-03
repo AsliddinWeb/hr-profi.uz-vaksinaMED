@@ -660,13 +660,20 @@ async def startup(ctx: dict) -> None:
         ctx["telegram"] = TelegramClient(settings.telegram_bot_token)
 
 
+async def geocode_branches(ctx: dict) -> dict:
+    """Filiallar manzilidan joylashuvni avtomatik topish (sekundiga 1 so'rov, Nominatim qoidasi)."""
+    from app.services.branch_geo import run_geocoding
+
+    return await run_geocoding(SessionLocal, ctx["redis"])
+
+
 async def shutdown(ctx: dict) -> None:
     if client := ctx.get("telegram"):
         await client.close()
 
 
 _registry = WorkerRegistry(
-    functions=[ping, deliver_telegram, cleanup_notifications, purge_face_templates, escalate_leave_requests, scan_penalties, release_penalty_blocks, task_deadlines, crm_overdue_job, need_deadlines, fire_reminders, logistics_expiry, warehouse_watch, mobile_watch, desk_watch, calls_watch, report_scheduler, deliver_report_telegram, deliver_statement_telegram, coord_report_job, explanation_deadlines, auto_letter_reminders, purge_preboarding_recordings, archive_preboarding_telegram, deliver_candidate_telegram, attestation_job, retention_scan_job, rotation_job, duty_overdue_job, recruit_scan_job, control_digest_job, camera_watch_job],
+    functions=[ping, deliver_telegram, cleanup_notifications, purge_face_templates, escalate_leave_requests, scan_penalties, release_penalty_blocks, task_deadlines, crm_overdue_job, need_deadlines, fire_reminders, logistics_expiry, warehouse_watch, mobile_watch, desk_watch, calls_watch, report_scheduler, deliver_report_telegram, deliver_statement_telegram, coord_report_job, explanation_deadlines, auto_letter_reminders, purge_preboarding_recordings, archive_preboarding_telegram, deliver_candidate_telegram, attestation_job, retention_scan_job, rotation_job, duty_overdue_job, recruit_scan_job, control_digest_job, camera_watch_job, geocode_branches],
     cron_jobs=[
         cron(heartbeat, second={0, 30}),
         cron(cleanup_notifications, hour={3}, minute={15}),

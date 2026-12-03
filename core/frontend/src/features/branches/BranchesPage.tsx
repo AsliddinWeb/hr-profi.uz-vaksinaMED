@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { MapPinOff, Plus, Search, Upload, UserX } from 'lucide-react'
+import { MapPinned, MapPinOff, Plus, Search, Upload, UserX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -67,6 +67,12 @@ export function BranchesPage() {
         actions={
           manage && (
             <>
+              <Link to="/branches/locations">
+                <Button variant="outline">
+                  <MapPinned className="size-4" />
+                  {t('branches.locationsTitle')}
+                </Button>
+              </Link>
               <Link to="/branches/import">
                 <Button variant="outline">
                   <Upload className="size-4" />

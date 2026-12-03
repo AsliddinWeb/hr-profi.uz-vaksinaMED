@@ -55,12 +55,14 @@ export function BranchMap({
   radius,
   pickZoom = 15,
   satelliteToggle = false,
+  defaultSatellite = false,
 }: {
   /** Tanlangan nuqta atrofida geozona doirasi (metr) */
   radius?: number | null
   /** Nuqta tanlanganda shu zoomgacha yaqinlashadi (ofisni ko'rish uchun 18) */
   pickZoom?: number
   /** Xarita / Sputnik almashtirgichi */
+  defaultSatellite?: boolean
   satelliteToggle?: boolean
   points?: MapPoint[]
   picked?: { lat: number; lng: number } | null
@@ -80,7 +82,7 @@ export function BranchMap({
   const lib = useRef<typeof import('maplibre-gl') | null>(null)
   const [ready, setReady] = useState(false)
   const { t } = useTranslation()
-  const [satellite, setSatellite] = useState(false)
+  const [satellite, setSatellite] = useState(defaultSatellite)
   const onPickRef = useRef(onPick)
   const onSelectRef = useRef(onSelect)
   const { data: meta } = useMeta()

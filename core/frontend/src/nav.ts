@@ -25,6 +25,7 @@ const baseNav: NavItem[] = [
   { id: 'position-duties', group: 'hr', sub: 'structure', label: { uz: 'Lavozim vazifalari', ru: 'Обязанности должностей' }, to: '/org/duties', icon: ClipboardList, permission: 'org.read', module: 'org' },
   { id: 'org-structures', group: 'hr', sub: 'structure', label: { uz: 'Shajara turlari', ru: 'Варианты оргструктуры' }, to: '/org/structures', icon: Network, permission: 'org.manage', module: 'org' },
   { id: 'branches', group: 'hr', sub: 'structure', label: { uz: 'Filiallar', ru: 'Филиалы' }, to: '/branches', icon: Store, permission: 'branches.read', module: 'pharmacy' },
+  { id: 'branch-locations', group: 'hr', sub: 'structure', label: { uz: 'Filiallar joylashuvi', ru: 'Местоположение филиалов' }, to: '/branches/locations', icon: MapPinned, permission: 'branches.manage', module: 'pharmacy' },
   { id: 'strategy', group: 'hr', label: { uz: 'Strategiya va maqsadlar', ru: 'Стратегия и цели' }, to: '/strategy', icon: Target, anyPermission: ['hrdocs.read', 'hrdocs.manage'], module: 'employees' },
   { id: 'hr-rules', group: 'hr', label: { uz: 'Nizom va qoidalar', ru: 'Устав и правила' }, to: '/hr/rules', icon: Scale, anyPermission: ['hrdocs.read', 'hrdocs.manage'], module: 'employees' },
   { id: 'hr-duties', group: 'hr', label: { uz: 'Lavozim majburiyatlari', ru: 'Обязанности должностей' }, to: '/hr/duties', icon: ClipboardList, anyPermission: ['hrdocs.read', 'hrdocs.manage'], module: 'employees' },

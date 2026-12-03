@@ -18,6 +18,7 @@ import { openAutoLetter } from '../letters/autoApi'
 import { fmtMin, fmtTime, type MeData } from './api'
 import { QrScanner } from './QrScanner'
 import { distanceM, fmtDistance, qrSupported, useGeoWatch } from './useGeoWatch'
+import { SetBranchHere } from './SetBranchHere'
 import { useFingerprint, useFingerprintSupport } from './useFingerprint'
 import { usePunch } from './usePunch'
 import { useZonePing } from './useZonePing'
@@ -215,6 +216,9 @@ export function MyAttendancePage() {
         <TimeCard tone="in" icon={<LogIn className="size-4" />} label={t('attendance.panel.came')} time={rec ? fmtTime(rec.check_in_at) : null} plan={plannedStart} note={rec && rec.late_minutes > 0 ? t('attendance.my.late', { m: rec.late_minutes }) : null} planLabel={t('attendance.panel.plan')} />
         <TimeCard tone="out" icon={<LogOut className="size-4" />} label={t('attendance.panel.left')} time={rec?.check_out_at ? fmtTime(rec.check_out_at) : null} plan={plannedEnd} note={rec && rec.early_leave_minutes > 0 ? t('attendance.my.early', { m: rec.early_leave_minutes }) : null} planLabel={t('attendance.panel.plan')} />
       </div>
+
+      {/* Filial joylashuvi tasdiqlanmagan: rahbar/koordinator filialda turib belgilaydi */}
+      {branch?.can_set_geo && branch.geo_status !== 'confirmed' && <SetBranchHere branchId={branch.id} name={branch.name} status={branch.geo_status} />}
 
       {/* Ish joyi hududi: holat sarlavhasi */}
       {hasGeo && (
