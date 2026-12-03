@@ -20,6 +20,15 @@ const DEFAULT_TILES = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png']
 const SATELLITE_TILES = ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
 const TASHKENT: [number, number] = [69.2797, 41.3111]
 
+/**
+ * Uslub tayyor bo'lgach `fn` ni chaqiradi. `isStyleLoaded()` plitkalar yuklanayotganda ham false qaytaradi,
+ * bir martalik `load` esa allaqachon o'tgan bo'lishi mumkin: shuning uchun asosiy qatlam bor-yo'qligiga qaraymiz.
+ */
+function whenStyle(m: MapLibreMap, fn: () => void) {
+  if (m.getLayer('base')) fn()
+  else m.once('styledata', () => whenStyle(m, fn))
+}
+
 /** Radius doirasi (metr) uchun GeoJSON ko'pburchak */
 function circle(lat: number, lng: number, radiusM: number, n = 64) {
   const dLat = radiusM / 111_320
@@ -170,8 +179,7 @@ export function BranchMap({
         m.fitBounds(b, { padding: 48, maxZoom: 16, duration: 0 })
       }
     }
-    if (m.isStyleLoaded()) apply()
-    else m.once('load', apply)
+    whenStyle(m, apply)
   }, [path, ready])
 
   // Tanlangan nuqta
@@ -211,8 +219,7 @@ export function BranchMap({
         m.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { 'line-color': '#7c3aed', 'line-width': 2, 'line-dasharray': [2, 1] } })
       }
     }
-    if (m.isStyleLoaded()) apply()
-    else m.once('load', apply)
+    whenStyle(m, apply)
   }, [picked, radius, ready])
 
   // Xarita / Sputnik
@@ -220,8 +227,7 @@ export function BranchMap({
     const m = map.current
     if (!m || !satelliteToggle) return
     const apply = () => m.getLayer('sat') && m.setLayoutProperty('sat', 'visibility', satellite ? 'visible' : 'none')
-    if (m.isStyleLoaded()) apply()
-    else m.once('load', apply)
+    whenStyle(m, apply)
   }, [satellite, ready, satelliteToggle])
 
   return (
