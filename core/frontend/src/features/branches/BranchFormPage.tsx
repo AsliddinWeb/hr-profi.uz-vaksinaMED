@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LocateFixed, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { LocateFixed, Search, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -66,6 +66,11 @@ function BranchForm({ branch: b }: { branch: Branch | null }) {
   const [radius, setRadius] = useState((b?.geofence_radius_m ?? 100).toString())
   const [active, setActive] = useState(b?.is_active ?? true)
   const [geoError, setGeoError] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [accuracy, setAccuracy] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [results, setResults] = useState<{ display_name: string; lat: string; lon: string }[] | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const departments = useQuery({ queryKey: ['org', 'departments'], queryFn: () => api<DepartmentRow[]>('/api/v1/org/departments'), retry: false })
@@ -114,17 +119,58 @@ function BranchForm({ branch: b }: { branch: Branch | null }) {
     onError: (e) => setDeleteError(errorText(t, e)),
   })
 
+  // Joylashuvni aniqlash: GPS bir necha soniya kuzatiladi va eng aniq natija olinadi (birinchi natija ko'pincha
+  // Wi-Fi bo'yicha taxminiy bo'ladi). Aniqlik 20 m dan yaxshi bo'lsa darhol to'xtaydi.
   const locate = () => {
     setGeoError(null)
     if (!navigator.geolocation) return setGeoError(t('branches.geoUnavailable'))
-    navigator.geolocation.getCurrentPosition(
+    setLocating(true)
+    let best: GeolocationPosition | null = null
+    const finish = () => {
+      navigator.geolocation.clearWatch(watch)
+      window.clearTimeout(timer)
+      setLocating(false)
+      if (!best) setGeoError(t('branches.geoDenied'))
+    }
+    const watch = navigator.geolocation.watchPosition(
       (pos) => {
+        if (best && pos.coords.accuracy >= best.coords.accuracy) return
+        best = pos
         setLat(pos.coords.latitude.toFixed(6))
         setLng(pos.coords.longitude.toFixed(6))
+        setAccuracy(Math.round(pos.coords.accuracy))
+        if (pos.coords.accuracy <= 20) finish()
       },
-      () => setGeoError(t('branches.geoDenied')),
-      { enableHighAccuracy: true, timeout: 10_000 },
+      () => finish(),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     )
+    const timer = window.setTimeout(finish, 15_000)
+  }
+
+  // Yangi yoki koordinatasiz filial ochilganda joylashuv o'zi aniqlanadi
+  const autoLocated = useRef(false)
+  useEffect(() => {
+    if (manage && !point && !autoLocated.current) {
+      autoLocated.current = true
+      locate()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manage])
+
+  // Manzil bo'yicha qidiruv (OpenStreetMap Nominatim)
+  const search = async () => {
+    const q = (query.trim() || address.trim()).slice(0, 200)
+    if (!q) return
+    setSearching(true)
+    setResults(null)
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&accept-language=uz&q=${encodeURIComponent(q)}`)
+      setResults(r.ok ? ((await r.json()) as { display_name: string; lat: string; lon: string }[]) : [])
+    } catch {
+      setResults([])
+    } finally {
+      setSearching(false)
+    }
   }
 
   const submit = (e: FormEvent) => {
@@ -184,14 +230,75 @@ function BranchForm({ branch: b }: { branch: Branch | null }) {
         </FormSection>
 
         <FormSection title={t('branches.location')} description={t('branches.pickHint')}>
+          {manage && (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button onClick={locate} disabled={locating}>
+                  <LocateFixed className={locating ? 'size-4 animate-pulse' : 'size-4'} />
+                  {locating ? t('branches.locating') : t('branches.useMyLocation')}
+                </Button>
+                {accuracy != null && point && (
+                  <span className={accuracy <= 30 ? 'text-xs font-medium text-success' : 'text-xs font-medium text-warning'}>
+                    {t(accuracy <= 30 ? 'branches.accuracyGood' : 'branches.accuracyLow', { m: accuracy })}
+                  </span>
+                )}
+                {geoError && <span className="text-sm text-danger">{geoError}</span>}
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void search()
+                    }
+                  }}
+                  placeholder={t('branches.searchPlaceholder')}
+                  aria-label={t('branches.searchPlaceholder')}
+                  maxLength={200}
+                />
+                <Button variant="outline" onClick={() => void search()} disabled={searching}>
+                  <Search className="size-4" />
+                  {t('branches.search')}
+                </Button>
+              </div>
+              {results && (
+                <ul className="flex flex-col overflow-hidden rounded-control border border-border bg-surface text-sm">
+                  {results.length === 0 && <li className="px-3 py-2 text-muted">{t('branches.searchEmpty')}</li>}
+                  {results.map((r) => (
+                    <li key={`${r.lat},${r.lon}`}>
+                      <button
+                        type="button"
+                        className="w-full px-3 py-2 text-left hover:bg-surface-2"
+                        onClick={() => {
+                          setLat(Number(r.lat).toFixed(6))
+                          setLng(Number(r.lon).toFixed(6))
+                          setAccuracy(null)
+                          setResults(null)
+                          if (!address) setAddress(r.display_name.slice(0, 300))
+                        }}
+                      >
+                        {r.display_name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           <BranchMap
-            height={340}
+            height={380}
             picked={point}
+            radius={num(radius)}
+            pickZoom={18}
+            satelliteToggle
             onPick={
               manage
                 ? (p) => {
                     setLat(p.lat.toFixed(6))
                     setLng(p.lng.toFixed(6))
+                    setAccuracy(null)
                   }
                 : undefined
             }
@@ -207,12 +314,8 @@ function BranchForm({ branch: b }: { branch: Branch | null }) {
               {(id) => <Input id={id} value={radius} onChange={(e) => setRadius(e.target.value)} inputMode="numeric" disabled={!manage} />}
             </Field>
           </div>
-          {manage && (
+          {manage && point && (
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="outline" onClick={locate}>
-                <LocateFixed className="size-4" />
-                {t('branches.useMyLocation')}
-              </Button>
               {point && (
                 <Button
                   variant="ghost"
@@ -224,7 +327,6 @@ function BranchForm({ branch: b }: { branch: Branch | null }) {
                   {t('branches.clearLocation')}
                 </Button>
               )}
-              {geoError && <span className="text-sm text-danger">{geoError}</span>}
             </div>
           )}
         </FormSection>

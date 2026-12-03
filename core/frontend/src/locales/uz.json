@@ -982,7 +982,7 @@
     "geoUnavailable": "Brauzer joylashuvni qo'llab-quvvatlamaydi",
     "geoDenied": "Joylashuvga ruxsat berilmadi",
     "activeLabel": "Faol filial",
-    "search": "Nomi, raqami, tumani yoki manzili",
+    "search": "Qidirish",
     "noManager": "Mudirsiz",
     "noGeo": "Joylashuvsiz",
     "noManagerShort": "Mudir yo'q",
@@ -1022,7 +1022,12 @@
     "deleted": "Filial o'chirildi",
     "importSource": "CSV ma'lumot",
     "checkResult": "Tekshiruv natijasi",
-    "importDone": "Import tugadi: {{created}} ta yangi, {{updated}} ta yangilandi"
+    "importDone": "Import tugadi: {{created}} ta yangi, {{updated}} ta yangilandi",
+    "locating": "Aniqlanmoqda…",
+    "accuracyGood": "Aniqlik: ±{{m}} m",
+    "accuracyLow": "Aniqlik past: ±{{m}} m. Ochiq joyga chiqing yoki xaritada nuqtani surib aniqlang",
+    "searchPlaceholder": "Manzil bo'yicha qidirish, masalan: Toshkent, Qumariq ko'chasi 5",
+    "searchEmpty": "Hech narsa topilmadi"
   },
   "employees": {
     "title": "Xodimlar",
@@ -8232,5 +8237,9 @@
       "delete": "Vazifani o'chirish",
       "avg": "Vazifalar bo'yicha: {{p}}%"
     }
+  },
+  "map": {
+    "satellite": "Sputnik",
+    "street": "Xarita"
   }
 }

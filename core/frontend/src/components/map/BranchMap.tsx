@@ -1,5 +1,6 @@
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useMeta } from '../../features/meta/useMeta'
 
@@ -15,7 +16,20 @@ export interface MapPoint {
 }
 
 const DEFAULT_TILES = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png']
+// Sputnik qatlami: ofis binosi va hovlisini ko'rib, nuqtani aniq qo'yish uchun
+const SATELLITE_TILES = ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
 const TASHKENT: [number, number] = [69.2797, 41.3111]
+
+/** Radius doirasi (metr) uchun GeoJSON ko'pburchak */
+function circle(lat: number, lng: number, radiusM: number, n = 64) {
+  const dLat = radiusM / 111_320
+  const dLng = radiusM / (111_320 * Math.cos((lat * Math.PI) / 180))
+  const ring = Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI
+    return [lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]
+  })
+  return { type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ring] } }
+}
 
 /**
  * MapLibre xaritasi (lazy yuklanadi). `points` - belgilar; `onPick` berilsa xaritani bosib nuqta tanlanadi;
@@ -29,7 +43,16 @@ export function BranchMap({
   path,
   fit = true,
   height = 420,
+  radius,
+  pickZoom = 15,
+  satelliteToggle = false,
 }: {
+  /** Tanlangan nuqta atrofida geozona doirasi (metr) */
+  radius?: number | null
+  /** Nuqta tanlanganda shu zoomgacha yaqinlashadi (ofisni ko'rish uchun 18) */
+  pickZoom?: number
+  /** Xarita / Sputnik almashtirgichi */
+  satelliteToggle?: boolean
   points?: MapPoint[]
   picked?: { lat: number; lng: number } | null
   onPick?: (p: { lat: number; lng: number }) => void
@@ -47,6 +70,8 @@ export function BranchMap({
   const pickMarker = useRef<Marker | null>(null)
   const lib = useRef<typeof import('maplibre-gl') | null>(null)
   const [ready, setReady] = useState(false)
+  const { t } = useTranslation()
+  const [satellite, setSatellite] = useState(false)
   const onPickRef = useRef(onPick)
   const onSelectRef = useRef(onSelect)
   const { data: meta } = useMeta()
@@ -70,9 +95,13 @@ export function BranchMap({
         container: el.current,
         style: {
           version: 8,
-          sources: { base: { type: 'raster', tiles, tileSize: 256, attribution } },
-          layers: [{ id: 'base', type: 'raster', source: 'base' }],
+          sources: {
+            base: { type: 'raster', tiles, tileSize: 256, attribution },
+            ...(satelliteToggle ? { sat: { type: 'raster' as const, tiles: SATELLITE_TILES, tileSize: 256, maxzoom: 19, attribution: 'Imagery © Esri' } } : {}),
+          },
+          layers: [{ id: 'base', type: 'raster', source: 'base' }, ...(satelliteToggle ? [{ id: 'sat', type: 'raster' as const, source: 'sat', layout: { visibility: 'none' as const } }] : [])],
         },
+        maxZoom: 19,
         center: TASHKENT,
         zoom: 10,
         attributionControl: { compact: true },
@@ -161,11 +190,52 @@ export function BranchMap({
           const ll = pickMarker.current?.getLngLat()
           if (ll) onPickRef.current?.({ lat: ll.lat, lng: ll.lng })
         })
-        m.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(m.getZoom(), 15), duration: 300 })
+        m.easeTo({ center: [picked.lng, picked.lat], zoom: Math.max(m.getZoom(), pickZoom), duration: 300 })
       }
     }
     place()
-  }, [picked, ready])
+  }, [picked, ready, pickZoom])
 
-  return <div ref={el} style={{ height }} className="w-full overflow-hidden rounded-card border border-border" />
+  // Geozona doirasi
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+    const apply = () => {
+      const empty = { type: 'FeatureCollection' as const, features: [] }
+      const data = picked && radius && radius > 0 ? circle(picked.lat, picked.lng, radius) : empty
+      const src = m.getSource('zone') as GeoJSONSource | undefined
+      if (src) src.setData(data)
+      else {
+        m.addSource('zone', { type: 'geojson', data })
+        m.addLayer({ id: 'zone-fill', type: 'fill', source: 'zone', paint: { 'fill-color': '#7c3aed', 'fill-opacity': 0.15 } })
+        m.addLayer({ id: 'zone-line', type: 'line', source: 'zone', paint: { 'line-color': '#7c3aed', 'line-width': 2, 'line-dasharray': [2, 1] } })
+      }
+    }
+    if (m.isStyleLoaded()) apply()
+    else m.once('load', apply)
+  }, [picked, radius, ready])
+
+  // Xarita / Sputnik
+  useEffect(() => {
+    const m = map.current
+    if (!m || !satelliteToggle) return
+    const apply = () => m.getLayer('sat') && m.setLayoutProperty('sat', 'visibility', satellite ? 'visible' : 'none')
+    if (m.isStyleLoaded()) apply()
+    else m.once('load', apply)
+  }, [satellite, ready, satelliteToggle])
+
+  return (
+    <div className="relative">
+      <div ref={el} style={{ height }} className="w-full overflow-hidden rounded-card border border-border" />
+      {satelliteToggle && (
+        <div className="absolute left-2 top-2 flex overflow-hidden rounded-control border border-border bg-surface text-xs font-medium shadow">
+          {([false, true] as const).map((s) => (
+            <button key={String(s)} type="button" onClick={() => setSatellite(s)} className={s === satellite ? 'bg-primary px-2.5 py-1.5 text-primary-fg' : 'px-2.5 py-1.5 hover:bg-surface-2'}>
+              {t(s ? 'map.satellite' : 'map.street')}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
