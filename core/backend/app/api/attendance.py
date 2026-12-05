@@ -65,6 +65,7 @@ def record_out(r: AttendanceRecord, shift: ShiftTemplate | None = None) -> dict[
         "worked_minutes": r.worked_minutes,
         "is_manual": r.is_manual,
         "note": r.note,
+        "zone_out_minutes": r.zone_out_minutes or 0,
     }
 
 
@@ -125,6 +126,8 @@ async def me(
                 "lat": float(branch.latitude) if branch.latitude is not None else None,
                 "lng": float(branch.longitude) if branch.longitude is not None else None,
                 "max_accuracy": svc.MAX_ACCURACY_M,
+                "geo_status": branch.geo_status or ("confirmed" if branch.latitude is not None else "missing"),
+                "can_set_geo": auth.can("branches.manage") or auth.user.id in (branch.manager_user_id, branch.coordinator_user_id),
             }  # fmt: skip
             if branch
             else None

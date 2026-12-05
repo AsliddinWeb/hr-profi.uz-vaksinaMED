@@ -123,5 +123,8 @@ class Branch(Base, TimestampMixin):
     pharmacy_note: Mapped[str | None] = mapped_column(Text)
     # Davomat QR kodini bekor qilish uchun (oshirilsa eski QR lar ishlamaydi)
     qr_epoch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    # Joylashuv ishonchliligi: approx = manzildan avtomatik topilgan (tekshirish kerak), confirmed = odam tasdiqlagan
+    # yoki filialda turib aniqlagan, notfound = manzil bo'yicha topilmadi. None = hali ishlov berilmagan.
+    geo_status: Mapped[str | None] = mapped_column(String(10))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

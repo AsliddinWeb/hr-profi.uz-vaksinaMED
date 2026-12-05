@@ -71,7 +71,7 @@ export interface MeData {
   open_record: AttRecord | null
   today_record?: AttRecord | null
   recent: AttRecord[]
-  branch: { id: number; name: string; has_geo: boolean; radius: number; lat?: number | null; lng?: number | null; max_accuracy?: number } | null
+  branch: { id: number; name: string; has_geo: boolean; radius: number; lat?: number | null; lng?: number | null; max_accuracy?: number; geo_status?: 'confirmed' | 'approx' | 'notfound' | 'missing'; can_set_geo?: boolean } | null
   letter_pending?: { id: number; number: string } | null
 }
 

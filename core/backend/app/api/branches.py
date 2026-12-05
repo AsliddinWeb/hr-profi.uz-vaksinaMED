@@ -94,6 +94,7 @@ def branch_out(b: Branch, manager: str | None, coordinator: str | None, departme
         "longitude": _f(b.longitude),
         "geofence_radius_m": b.geofence_radius_m,
         "is_active": b.is_active,
+        "geo_status": b.geo_status,
     }
 
 
@@ -313,6 +314,9 @@ async def update_branch(
         if kind and user and user.id != auth.user.id:
             notes += await notify(db, [user.id], kind, params={"name": branch.name}, link="/branches")
 
+    if "latitude" in changes or "longitude" in changes:
+        # Formada qo'lda kiritilgan/surilgan nuqta — tasdiqlangan; tozalansa holat ham tozalanadi
+        branch.geo_status = "confirmed" if branch.latitude is not None and branch.longitude is not None else None
     if changes:
         await audit(db, request, "branch.update", actor=auth.user, entity="branch",
                     entity_id=branch.id, data=changes)  # fmt: skip
@@ -413,8 +417,14 @@ async def bulk_import(
             k: (v.strip() if isinstance(v, str) else v)
             for k, v in row.model_dump(exclude_none=True).items()
         }
+        if "latitude" in fields and "longitude" in fields:
+            fields["geo_status"] = "confirmed"  # jadvalda aniq koordinata berilgan
         branch = existing.get(row.number) if row.number is not None else None
         if branch:
+            if "address" in fields and fields.get("address") != branch.address and "latitude" not in fields and branch.geo_status in ("approx", "notfound"):
+                fields["geo_status"] = None  # manzil o'zgardi: avtomatik topish qayta urinadi
+                if branch.geo_status == "approx":
+                    branch.latitude = branch.longitude = None
             for k, v in fields.items():
                 setattr(branch, k, v)
         else:

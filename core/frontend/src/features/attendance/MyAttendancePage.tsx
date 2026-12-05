@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, X } from 'lucide-react'
+import { AlertTriangle, CalendarOff, Clock, FileSignature, FileWarning, Fingerprint, LocateFixed, LogIn, LogOut, MapPin, Navigation, QrCode, ScanFace, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -18,7 +18,10 @@ import { openAutoLetter } from '../letters/autoApi'
 import { fmtMin, fmtTime, type MeData } from './api'
 import { QrScanner } from './QrScanner'
 import { distanceM, fmtDistance, qrSupported, useGeoWatch } from './useGeoWatch'
+import { SetBranchHere } from './SetBranchHere'
+import { useFingerprint, useFingerprintSupport } from './useFingerprint'
 import { usePunch } from './usePunch'
+import { useZonePing } from './useZonePing'
 
 const TZ = 'Asia/Tashkent'
 const WEEKDAYS = { uz: ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'], ru: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'] }
@@ -37,6 +40,8 @@ function tashkent(ms: number) {
   return p as Record<string, string>
 }
 
+const lowAccuracyOf = (accuracy: number, max: number | undefined) => accuracy > (max ?? 150)
+
 const hms = (sec: number) => {
   const s = Math.max(0, Math.floor(sec))
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -51,6 +56,8 @@ export function MyAttendancePage() {
   const confirm = useConfirm()
   const me = useQuery({ queryKey: ['attendance', 'me'], queryFn: () => api<MeData>('/api/v1/attendance/me'), retry: false, refetchInterval: 60_000 })
   const punch = usePunch()
+  const fingerOk = useFingerprintSupport()
+  const finger = useFingerprint(!!me.data && fingerOk === true)
   const data = me.data
   const branch = data?.branch
   const hasGeo = !!(branch?.has_geo && branch.lat != null && branch.lng != null)
@@ -76,6 +83,8 @@ export function MyAttendancePage() {
   const inside = distance != null ? distance <= branch!.radius : undefined
   const lowAccuracy = geo.status === 'ok' && geo.pos.accuracy > (branch?.max_accuracy ?? 150)
   const away = distance != null && inside === false ? distance - branch!.radius : 0
+  // Hudud nazorati: smena ochiq bo'lsa joylashuv serverga yuboriladi (chiqish/qaytish yoziladi)
+  const zone = useZonePing(geo.status === 'ok' && !lowAccuracyOf(geo.pos.accuracy, branch?.max_accuracy) ? geo.pos : null, inside, !!open && hasGeo)
 
   const clock = tashkent(nowMs)
   const dateLine = useMemo(() => {
@@ -106,6 +115,18 @@ export function MyAttendancePage() {
     main = { label: t('attendance.panel.signLetter'), sub: data.letter_pending!.number, tone: 'stop', disabled: false, icon: <FileSignature className="size-5" />, onClick: openAutoLetter }
   } else if (doneToday) {
     main = { label: t('attendance.panel.dayDone'), sub: t('attendance.panel.workedTotal', { time: fmtMin(rec!.worked_minutes) }), tone: 'stop', disabled: true, icon: <Clock className="size-5" /> }
+  } else if (branch && !hasGeo && fingerOk === true) {
+    // Filialda joylashuv yo'q: GPS ishlamaydi, lekin barmoq izi geozonasiz ham qabul qilinadi
+    main = {
+      label: finger.punch.isPending ? t('attendance.finger.waiting') : open ? t('attendance.finger.punchOut') : t('attendance.finger.punchIn'),
+      sub: t('attendance.panel.branchNoGeo'),
+      tone: open ? 'out' : 'go',
+      disabled: finger.punch.isPending || finger.loading,
+      icon: <Fingerprint className="size-5" />,
+      onClick: () => finger.punch.mutate(),
+    }
+  } else if (branch && !hasGeo && can('face.enroll') && !qrSupported()) {
+    main = { label: t('attendance.panel.useFace'), sub: t('attendance.panel.branchNoGeo'), tone: open ? 'out' : 'go', disabled: false, icon: <ScanFace className="size-5" />, onClick: () => navigate('/face/punch') }
   } else if (!branch || !hasGeo) {
     main = { label: t('attendance.panel.useQr'), sub: t(branch ? 'attendance.panel.branchNoGeo' : 'attendance.panel.noBranch'), tone: 'stop', disabled: !qrSupported(), icon: <QrCode className="size-5" />, onClick: () => setScan(true) }
   } else if (geo.status === 'denied') {
@@ -196,6 +217,30 @@ export function MyAttendancePage() {
         <TimeCard tone="out" icon={<LogOut className="size-4" />} label={t('attendance.panel.left')} time={rec?.check_out_at ? fmtTime(rec.check_out_at) : null} plan={plannedEnd} note={rec && rec.early_leave_minutes > 0 ? t('attendance.my.early', { m: rec.early_leave_minutes }) : null} planLabel={t('attendance.panel.plan')} />
       </div>
 
+      {/* Filial joylashuvi tasdiqlanmagan: rahbar/koordinator filialda turib belgilaydi */}
+      {branch?.can_set_geo && branch.geo_status !== 'confirmed' && <SetBranchHere branchId={branch.id} name={branch.name} status={branch.geo_status} />}
+
+      {/* Ish joyi hududi: holat sarlavhasi */}
+      {hasGeo && (
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-3 shadow-card">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <MapPin className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{t('attendance.zone.title')}</span>
+            <span className="block truncate text-xs uppercase text-muted">{branch!.name}</span>
+          </span>
+          <ZoneBadge inside={inside} locating={geo.status !== 'ok' && geo.status !== 'denied'} away={away} />
+          {open && (
+            <span className="w-full text-[11px] text-muted">
+              {zone?.data.tracking
+                ? t('attendance.zone.tracking', { time: new Date(zone.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) + (zone.data.out_minutes ? ` · ${t('attendance.zone.outToday', { m: zone.data.out_minutes })}` : '')
+                : t('attendance.zone.trackingSoon')}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Xarita va masofa */}
       {hasGeo && (
         <section className="relative">
@@ -219,7 +264,7 @@ export function MyAttendancePage() {
       <section>
         <h2 className="text-sm font-semibold">{t('attendance.panel.methods')}</h2>
         <p className="text-xs text-muted">{t('attendance.panel.methodsHint')}</p>
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {can('face.enroll') && (
             <MethodCard icon={<ScanFace className="size-5" />} title="Face ID" sub={methodsLocked ? t('attendance.panel.locked') : t('attendance.panel.faceSub')} disabled={methodsLocked} onClick={() => navigate('/face/punch')} />
           )}
@@ -230,7 +275,49 @@ export function MyAttendancePage() {
             disabled={methodsLocked || !qrSupported()}
             onClick={() => setScan(true)}
           />
+          <MethodCard
+            icon={<Fingerprint className={cn('size-5', finger.punch.isPending && 'animate-pulse')} />}
+            title={t('attendance.finger.title')}
+            sub={
+              fingerOk === false
+                ? t('attendance.finger.unsupported')
+                : methodsLocked
+                  ? t('attendance.panel.locked')
+                  : finger.punch.isPending
+                    ? t('attendance.finger.waiting')
+                    : finger.registered
+                      ? t('attendance.finger.sub')
+                      : t('attendance.finger.setup')
+            }
+            disabled={methodsLocked || fingerOk !== true || finger.loading || finger.punch.isPending}
+            onClick={() => finger.punch.mutate()}
+          />
         </div>
+        {finger.registered && (
+          <p className="mt-2 text-[11px] text-muted">
+            {t('attendance.finger.linked')} ·{' '}
+            <button
+              type="button"
+              className="font-medium text-primary hover:underline disabled:opacity-60"
+              disabled={finger.remove.isPending}
+              onClick={async () => {
+                if (await confirm({ title: t('attendance.finger.removeTitle'), body: t('attendance.finger.removeBody'), confirmLabel: t('attendance.finger.remove'), danger: true })) finger.remove.mutate()
+              }}
+            >
+              {t('attendance.finger.remove')}
+            </button>
+          </p>
+        )}
+        {finger.message && (
+          <p role="alert" className="mt-2 text-center text-sm text-danger">
+            {finger.message}
+          </p>
+        )}
+        {finger.punch.data && !finger.punch.isPending && (
+          <p role="status" className="mt-2 text-center text-sm font-medium text-success">
+            {finger.punch.data.action === 'check_in' ? t('attendance.my.doneIn', { time: fmtTime(finger.punch.data.record.check_in_at) }) : t('attendance.my.doneOut', { time: fmtTime(finger.punch.data.record.check_out_at) })}
+          </p>
+        )}
       </section>
 
       {scan && (
@@ -263,6 +350,12 @@ export function MyAttendancePage() {
         </span>
         {main.sub && <span className="text-xs text-white/80">{main.sub}</span>}
       </button>
+      {branch && !hasGeo && can('branches.manage') && (
+        <Link to={`/branches/${branch.id}/edit`} className="flex items-center justify-center gap-2 text-sm font-medium text-primary hover:underline">
+          <MapPin className="size-4" />
+          {t('attendance.panel.setBranchGeo', { name: branch.name })}
+        </Link>
+      )}
       {punch.message && (
         <p role="alert" className="text-center text-sm text-danger">
           {punch.message}
@@ -339,6 +432,27 @@ function TimeCard({ tone, icon, label, time, plan, note, planLabel }: { tone: 'i
       </div>
       {note && <div className="mt-1 inline-block rounded bg-black/20 px-1.5 py-0.5 text-[11px] font-medium">{note}</div>}
     </div>
+  )
+}
+
+function ZoneBadge({ inside, locating, away }: { inside: boolean | undefined; locating: boolean; away: number }) {
+  const { t } = useTranslation()
+  if (inside === true)
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+        <ShieldCheck className="size-3.5" /> {t('attendance.zone.inside')}
+      </span>
+    )
+  if (inside === false)
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/40 bg-danger/10 px-3 py-1 text-xs font-semibold text-danger">
+        <ShieldAlert className="size-3.5" /> {t('attendance.zone.outside', { d: fmtDistance(away) })}
+      </span>
+    )
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs font-medium text-muted">
+      <LocateFixed className={cn('size-3.5', locating && 'animate-pulse')} /> {t(locating ? 'attendance.zone.locating' : 'attendance.zone.unknown')}
+    </span>
   )
 }
 

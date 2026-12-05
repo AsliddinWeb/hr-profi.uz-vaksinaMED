@@ -20,11 +20,13 @@ from app.api import (
     announcements,
     answers,
     attendance,
+    attendance_zone,
     attendance_issues,
     attestation,
     audit,
     auth,
     branches,
+    branch_geo,
     calls,
     cameras,
     canteen,
@@ -44,6 +46,7 @@ from app.api import (
     employee_io,
     employees,
     face,
+    fingerprint,
     goals,
     growth,
     health,
@@ -204,9 +207,9 @@ def create_app() -> FastAPI:
 
     # Statik yo'llar (/bulk, /export, /import/*, /duplicates) `/{employee_id}` dan OLDIN
     for module in (
-        health, metrics, meta, auth, users, roles, audit, notifications, telegram, home, goals, org, org_insights, branches,
+        health, metrics, meta, auth, users, roles, audit, notifications, telegram, home, goals, org, org_insights, branch_geo, branches,
         employee_io, employee_bulk, employees, employee_files,
-        schedule_config, schedule, attendance, attendance_issues, attestation, growth, integrations, complaints, coord_report, face, answers, letters, penalties, tasks, reminders, crm, pharmacy, needs, checklist_status, checklists, announcements, vacancy_kit, recruit_analytics, recruit_timeline, cameras, competency, position_docs, recruit_core, recruit_eval, recruit, recruit_pipeline, recruit_requests, recruit_sources, employee_dossier, retention, rotations, duty, hrdocs, staffdocs, references, revisions, ratings, devices, segments, internship, preboarding, onboarding, plan, payroll, canteen, logistics, warehouse, mobile, coffee, reception, helpdesk, calls, ai, ai_interview, conference, reports, migration,
+        schedule_config, schedule, fingerprint, attendance_zone, attendance, attendance_issues, attestation, growth, integrations, complaints, coord_report, face, answers, letters, penalties, tasks, reminders, crm, pharmacy, needs, checklist_status, checklists, announcements, vacancy_kit, recruit_analytics, recruit_timeline, cameras, competency, position_docs, recruit_core, recruit_eval, recruit, recruit_pipeline, recruit_requests, recruit_sources, employee_dossier, retention, rotations, duty, hrdocs, staffdocs, references, revisions, ratings, devices, segments, internship, preboarding, onboarding, plan, payroll, canteen, logistics, warehouse, mobile, coffee, reception, helpdesk, calls, ai, ai_interview, conference, reports, migration,
     ):  # fmt: skip
         app.include_router(module.router, prefix="/api")
     app.include_router(letters.public_router, prefix="/api")

@@ -1,6 +1,6 @@
 from app.models.ai import AiRequest, AiSettings, AiSummary
 from app.models.answers import LeaveEvent, LeaveRequest
-from app.models.attendance import AttendanceCorrection, AttendanceRecord
+from app.models.attendance import AttendanceCorrection, AttendanceRecord, AttendanceZoneEvent
 from app.models.attendance_issues import AttendanceExplanation, AttendanceIssue
 from app.models.auth import AuditLog, Role, RolePermission, User, UserSession
 from app.models.branch_ops import BranchRatingQr, CustomerRating, RevisionTask
@@ -15,6 +15,7 @@ from app.models.devices import DeviceSettings, UserDevice
 from app.models.duty import DutyChecklist, DutyRun
 from app.models.employees import Employee, EmployeeDocument, EmployeeEvent
 from app.models.face import FaceAttempt, FaceConsent, FaceTemplate
+from app.models.webauthn import WebAuthnCredential
 from app.models.goals import CompanyStrategy, Goal, GoalChange, GoalPlan, GoalTask
 from app.models.growth import Attestation, CareerLevel, HrSetting, Promotion
 from app.models.helpdesk import Ticket, TicketCategory, TicketEvent, TicketFile
@@ -136,6 +137,7 @@ __all__ = [
     "AttendanceExplanation",
     "AttendanceIssue",
     "AttendanceRecord",
+    "AttendanceZoneEvent",
     "AuditLog",
     "Call",
     "CallParticipant",
@@ -163,6 +165,7 @@ __all__ = [
     "InternshipStep",
     "FaceConsent",
     "FaceTemplate",
+    "WebAuthnCredential",
     "ExplanationLetter",
     "Holiday",
     "LetterEvent",

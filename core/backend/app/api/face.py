@@ -15,7 +15,7 @@ from app.db import get_session
 from app.deps import AuthContext, error, require
 from app.face.crypto import encrypt_vector
 from app.face.engine import MAX_IMAGE_BYTES, get_engine
-from app.face.liveness import MAX_FRAMES, MIN_VALID_FRAMES, verify_liveness
+from app.face.liveness import MAX_FRAMES, MIN_VALID_FRAMES, missing_step, verify_liveness
 from app.models.employees import Employee
 from app.models.face import FaceAttempt, FaceConsent, FaceTemplate
 from app.models.schedule import ShiftTemplate
@@ -149,7 +149,7 @@ async def enroll(
     if not live:
         await svc.log_attempt(db, emp.id, "enroll", success=False, score=None, liveness_ok=False, reason=why, frames=len(results))
         await db.commit()
-        raise error(400, "liveness_failed", reason=why, hint=svc.frame_reasons(results))
+        raise error(400, "liveness_failed", reason=why, hint=svc.frame_reasons(results), step=missing_step(steps, results) if why == "challenge_failed" else None)
     best = svc.pick_templates(results)
     if "center" not in best:
         raise error(400, "liveness_failed", reason="no_center")
@@ -200,7 +200,7 @@ async def face_punch(
         await svc.register_fail(redis, emp.id)
         await svc.log_attempt(db, emp.id, "verify", success=False, score=None, liveness_ok=False, reason=why, frames=len(results))
         await db.commit()
-        raise error(400, "liveness_failed", reason=why, hint=svc.frame_reasons(results))
+        raise error(400, "liveness_failed", reason=why, hint=svc.frame_reasons(results), step=missing_step(steps, results) if why == "challenge_failed" else None)
 
     _, mat = await svc.load_matrix(db, only_employee=emp.id)
     if mat.shape[0] == 0:
